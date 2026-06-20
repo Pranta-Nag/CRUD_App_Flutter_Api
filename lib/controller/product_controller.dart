@@ -11,23 +11,50 @@ class ProductController {
     isLoading = true;
     final response = await http.get(Uri.parse(Urls.readProduct));
     isLoading = false;
-       print(response.body);
-    if (response.statusCode == 200) {       
+    print(response.body);
+    if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
       ProductModel productModel = ProductModel.fromJson(data);
       products = productModel.data ?? [];
     }
   }
 
-   Future deleteProduct(String productID) async {
+  Future<bool> deleteProduct(String productID) async {
     isLoading = true;
     final response = await http.get(Uri.parse(Urls.deleteProduct(productID)));
     isLoading = false;
-       print(response.body);
-    if (response.statusCode == 200) {       
-        return true;
-    }else{
-        return false;
+    print(response.body);
+    if (response.statusCode == 200) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  Future<bool> createProduct(Data data) async {
+    isLoading = true;
+    final response = await http.post(
+      Uri.parse(Urls.createProduct),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        
+          "ProductName": data.productName,
+          "ProductCode": DateTime.now().microsecondsSinceEpoch,
+          "Img": data.img,
+          "Qty": data.qty,
+          "UnitPrice": data.unitPrice,
+          "TotalPrice": data.totalPrice
+        
+      }),
+    );
+    isLoading = false;
+
+    if (response.statusCode == 200) {
+      return true;
+    } else {
+      return false;
     }
   }
 }
