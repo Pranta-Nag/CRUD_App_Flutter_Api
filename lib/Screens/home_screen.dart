@@ -13,8 +13,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future getData() async {
     await productController.getProduct();
-    setState(() {
-    });
+    setState(() {});
   }
 
   @override
@@ -49,37 +48,64 @@ class _HomeScreenState extends State<HomeScreen> {
               shadowColor: Colors.amber.shade100,
               child: Container(
                 child: Expanded(
-                  child: productController.isLoading ? CircularProgressIndicator() : Column(
-                    children: [
-                      Image.network(
-                        product.img.toString(),
-                        height: 120,
-                        width: 100,
-                      ),
-                      Text(
-                        product.productName.toString(),
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                  child: productController.isLoading
+                      ? const CircularProgressIndicator()
+                      : Column(
+                          children: [
+                            Image.network(
+                              product.img.toString(),
+                              height: 120,
+                              width: 100,
+                            ),
+                            Text(
+                              product.productName.toString(),
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                                'Price: ${product.unitPrice} | Quantity: ${product.qty}'),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                IconButton(
+                                  onPressed: () {},
+                                  icon: const Icon(Icons.edit,
+                                      color: Colors.orange),
+                                ),
+                                IconButton(
+                                  onPressed: () {
+                                    productController
+                                        .deleteProduct(product.sId.toString())
+                                        .then((value) {
+                                      if (value) {
+                                        getData();
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                         const SnackBar(
+                                            content:
+                                                Text("Product Deleted.....!"),
+                                          ),
+                                        );
+                                      } else {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                       const SnackBar(
+                                            content:
+                                                Text("Something wrong.....!"),
+                                          ),
+                                        );
+                                      }
+                                    });
+                                  },
+                                  icon: const Icon(Icons.delete,
+                                      color: Colors.red),
+                                ),
+                              ],
+                            )
+                          ],
                         ),
-                      ),
-                      Text(
-                          'Price: ${product.unitPrice} | Quantity: ${product.qty}'),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          IconButton(
-                            onPressed: () {},
-                            icon: Icon(Icons.edit, color: Colors.orange),
-                          ),
-                          IconButton(
-                            onPressed: () {},
-                            icon: Icon(Icons.delete, color: Colors.red),
-                          ),
-                        ],
-                      )
-                    ],
-                  ),
                 ),
               ),
             );

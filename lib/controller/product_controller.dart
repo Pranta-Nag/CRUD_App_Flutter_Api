@@ -18,4 +18,16 @@ class ProductController {
       products = productModel.data ?? [];
     }
   }
+
+   Future deleteProduct(String productID) async {
+    isLoading = true;
+    final response = await http.get(Uri.parse(Urls.deleteProduct(productID)));
+    isLoading = false;
+       print(response.body);
+    if (response.statusCode == 200) {       
+        return true;
+    }else{
+        return false;
+    }
+  }
 }
