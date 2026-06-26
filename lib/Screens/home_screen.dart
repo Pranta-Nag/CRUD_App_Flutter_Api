@@ -34,83 +34,105 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.blue,
         centerTitle: true,
       ),
-      body: GridView.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            childAspectRatio: 1.0,
-            mainAxisSpacing: 10.0,
-            crossAxisSpacing: 10.0,
-          ),
-          itemCount: productController.products.length,
-          itemBuilder: (context, index) {
-            final product = productController.products[index];
-            return Card(
-              elevation: 2,
-              shadowColor: Colors.amber.shade100,
-              child: Container(
-                child: Expanded(
-                  child: productController.isLoading
-                      ? const CircularProgressIndicator()
-                      : Column(
+      body: productController.isLoading
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : GridView.builder(
+              padding: const EdgeInsets.all(10),
+              itemCount: productController.products.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.65,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+              ),
+              itemBuilder: (context, index) {
+                final product = productController.products[index];
+
+                return Card(
+                  elevation: 5,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Image.network(
+                              product.img ?? '',
+                              width: double.infinity,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) =>
+                                  const Icon(Icons.image, size: 60),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          product.productName ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        Text("Price: ${product.unitPrice}"),
+                        Text("Qty: ${product.qty}"),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            Image.network(
-                              product.img.toString(),
-                              height: 120,
-                              width: 100,
-                            ),
-                            Text(
-                              product.productName.toString(),
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
+                            IconButton(
+                              icon: const Icon(
+                                Icons.edit,
+                                color: Colors.orange,
                               ),
+                              onPressed: () {
+                                updateProductDialog(product);
+                              },
                             ),
-                            Text(
-                                'Price: ${product.unitPrice} | Quantity: ${product.qty}'),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                IconButton(
-                                  onPressed: () {},
-                                  icon: const Icon(Icons.edit,
-                                      color: Colors.orange),
-                                ),
-                                IconButton(
-                                  onPressed: () {
-                                    productController
-                                        .deleteProduct(product.sId.toString())
-                                        .then((value) {
-                                      if (value) {
-                                        getData();
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                            content:
-                                                Text("Product Deleted.....!"),
-                                          ),
-                                        );
-                                      } else {
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          const SnackBar(
-                                            content:
-                                                Text("Something wrong.....!"),
-                                          ),
-                                        );
-                                      }
-                                    });
-                                  },
-                                  icon: const Icon(Icons.delete,
-                                      color: Colors.red),
-                                ),
-                              ],
-                            )
+                            IconButton(
+                              icon: const Icon(
+                                Icons.delete,
+                                color: Colors.red,
+                              ),
+                              onPressed: () async {
+                                bool success = await productController
+                                    .deleteProduct(product.sId!);
+
+                                if (success) {
+                                  getData();
+
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        "Product Deleted Successfully",
+                                      ),
+                                    ),
+                                  );
+                                } else {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        "Delete Failed",
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           ],
                         ),
-                ),
-              ),
-            );
-          }),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           productDialog();
@@ -203,29 +225,148 @@ class _HomeScreenState extends State<HomeScreen> {
                 qty: int.parse(productQTYController.text),
                 unitPrice: int.parse(productUnitPriceController.text),
               ))
-                  .then((value) {
-                getData();
-                Navigator.pop(context);
-                if (value) {
+                  .then(
+                (value) {
                   getData();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Product Add.....!"),
-                    ),
-                  );
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Something wrong.....!"),
-                    ),
-                  );
-                }
-              });
+                  Navigator.pop(context);
+                  if (value) {
+                    getData();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Product Add.....!"),
+                      ),
+                    );
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("Something wrong.....!"),
+                      ),
+                    );
+                  }
+                },
+              );
             },
             child: Text('Save'),
           ),
         ],
       ),
+    );
+  }
+
+  updateProductDialog(Data product) {
+    TextEditingController productNameController =
+        TextEditingController(text: product.productName);
+
+    TextEditingController productIMGController =
+        TextEditingController(text: product.img);
+
+    TextEditingController productQTYController =
+        TextEditingController(text: product.qty.toString());
+
+    TextEditingController productUnitPriceController =
+        TextEditingController(text: product.unitPrice.toString());
+
+    TextEditingController productTotalPriceController =
+        TextEditingController(text: product.totalPrice.toString());
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Update Product"),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: productNameController,
+                  decoration: const InputDecoration(
+                    labelText: "Product Name",
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: productIMGController,
+                  decoration: const InputDecoration(
+                    labelText: "Image",
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: productQTYController,
+                  decoration: const InputDecoration(
+                    labelText: "Quantity",
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: productUnitPriceController,
+                  decoration: const InputDecoration(
+                    labelText: "Unit Price",
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: productTotalPriceController,
+                  decoration: const InputDecoration(
+                    labelText: "Total Price",
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.number,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                bool success = await productController.updateProduct(
+                  Data(
+                    sId: product.sId,
+                    productName: productNameController.text,
+                    productCode: product.productCode,
+                    img: productIMGController.text,
+                    qty: int.parse(productQTYController.text),
+                    unitPrice: int.parse(productUnitPriceController.text),
+                    totalPrice: int.parse(productTotalPriceController.text),
+                  ),
+                );
+
+                Navigator.pop(context);
+
+                if (success) {
+                  getData();
+
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Product Updated Successfully"),
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text("Update Failed"),
+                    ),
+                  );
+                }
+              },
+              child: const Text("Update"),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -3,5 +3,6 @@ class Urls {
   static String readProduct = '$_baseUrl/ReadProduct';
   static String createProduct = '$_baseUrl/CreateProduct';
   static String deleteProduct(String id) => '$_baseUrl/DeleteProduct/$id';
+  static String updateProduct(String id) => '$_baseUrl/UpdateProduct/$id';
 
 }

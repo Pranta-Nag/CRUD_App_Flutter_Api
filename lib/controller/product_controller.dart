@@ -39,16 +39,43 @@ class ProductController {
         'Content-Type': 'application/json',
       },
       body: jsonEncode({
-        
+        "ProductName": data.productName,
+        "ProductCode": DateTime.now().microsecondsSinceEpoch,
+        "Img": data.img,
+        "Qty": data.qty,
+        "UnitPrice": data.unitPrice,
+        "TotalPrice": data.totalPrice
+      }),
+    );
+    isLoading = false;
+
+    if (response.statusCode == 200) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  Future<bool> updateProduct(Data data) async {
+    isLoading = true;
+
+    final response = await http.post(
+      Uri.parse(Urls.updateProduct(data.sId!)),
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode(
+        {
           "ProductName": data.productName,
-          "ProductCode": DateTime.now().microsecondsSinceEpoch,
+          "ProductCode": data.productCode,
           "Img": data.img,
           "Qty": data.qty,
           "UnitPrice": data.unitPrice,
-          "TotalPrice": data.totalPrice
-        
-      }),
+          "TotalPrice": data.totalPrice,
+        },
+      ),
     );
+
     isLoading = false;
 
     if (response.statusCode == 200) {
